@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cell Culture Companion — A Friendly Guide to Growing Cells</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --panel: #ffffff;
+    --ink: #1f2a37;
+    --ink-soft: #55637a;
+    --line: #e5eaf1;
+    --brand: #2f7d6e;      /* calm teal-green */
+    --brand-dark: #245f54;
+    --brand-soft: #e6f2ef;
+    --accent: #6c5ce7;
+    --warn: #b45309;
+    --warn-bg: #fef3e2;
+    --danger: #b91c1c;
+    --danger-bg: #fdecec;
+    --ok: #15803d;
+    --ok-bg: #e8f6ec;
+    --info: #1d4ed8;
+    --info-bg: #e8eefc;
+    --shadow: 0 10px 30px rgba(31, 42, 55, 0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Layout */
+  .app { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 288px;
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 22px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px 18px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 14px;
+  }
+  .brand .logo {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand), #4bb39c);
+    display: grid; place-items: center;
+    font-size: 22px;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+  }
+  .brand h1 { font-size: 15px; margin: 0; line-height: 1.25; }
+  .brand p { font-size: 11.5px; margin: 2px 0 0; color: var(--ink-soft); }
+
+  .nav-group-label {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--ink-soft); padding: 14px 10px 6px; font-weight: 700;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 11px; border-radius: var(--radius-sm);
+    cursor: pointer; color: var(--ink); font-size: 14px;
+    border: 1px solid transparent; user-select: none;
+    transition: background .15s, border-color .15s;
+  }
+  .nav-item:hover { background: #f1f5f9; }
+  .nav-item.active { background: var(--brand-soft); border-color: #cfe6df; color: var(--brand-dark); font-weight: 600; }
+  .nav-item .ico { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
+  .nav-item .done-dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); opacity: 0; transition: opacity .2s; }
+  .nav-item.completed .done-dot { opacity: 1; }
+
+  /* Main */
+  .main { flex: 1; min-width: 0; }
+  .content { max-width: 860px; margin: 0 auto; padding: 40px 32px 90px; }
+
+  .topbar {
+    display: none;
+    align-items: center; gap: 12px;
+    padding: 12px 16px; background: var(--panel);
+    border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30;
+  }
+  .topbar h1 { font-size: 15px; margin: 0; }
+  .hamburger {
+    width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
+    background: #fff; font-size: 18px; cursor: pointer; flex-shrink: 0;
+  }
+
+  .page-head { margin-bottom: 8px; }
+  .eyebrow { color: var(--brand); font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+  h2.page-title { font-size: 30px; margin: 6px 0 4px; letter-spacing: -0.01em; }
+  .lead { font-size: 17px; color: var(--ink-soft); margin: 0 0 26px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .card h3 { margin: 0 0 12px; font-size: 19px; }
+  .card h4 { margin: 18px 0 8px; font-size: 15px; color: var(--ink); }
+
+  /* Callouts */
+  .callout {
+    border-radius: var(--radius-sm);
+    padding: 14px 16px 14px 46px;
+    margin: 16px 0;
+    position: relative;
+    font-size: 14.5px;
+    border: 1px solid transparent;
+  }
+  .callout::before {
+    position: absolute; left: 14px; top: 13px; font-size: 18px;
+  }
+  .callout p { margin: 0 0 6px; }
+  .callout p:last-child { margin: 0; }
+  .callout.warn { background: var(--warn-bg); border-color: #f6d9b0; color: #7c4a12; }
+  .callout.warn::before { content: "⚠️"; }
+  .callout.danger { background: var(--danger-bg); border-color: #f4c4c4; color: #8f1d1d; }
+  .callout.danger::before { content: "🛑"; }
+  .callout.info { background: var(--info-bg); border-color: #c6d5f7; color: #1a3a8f; }
+  .callout.info::before { content: "💡"; }
+  .callout.ok { background: var(--ok-bg); border-color: #bfe3c9; color: #14612f; }
+  .callout.ok::before { content: "✅"; }
+
+  /* Steps */
+  .progress-wrap { margin: 4px 0 22px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; }
+  .progress-bar { height: 9px; background: #eaeef4; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--brand), #4bb39c); border-radius: 999px; transition: width .35s ease; }
+
+  .step {
+    display: flex; gap: 16px; padding: 6px 0;
+    align-items: flex-start;
+  }
+  .step-list { counter-reset: step; }
+  .step-check {
+    flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid var(--line); background: #fff; cursor: pointer;
+    display: grid; place-items: center; font-size: 15px; color: transparent;
+    transition: all .18s; margin-top: 2px;
+  }
+  .step.checked .step-check { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .step-body { flex: 1; padding-bottom: 18px; border-bottom: 1px dashed var(--line); }
+  .step:last-child .step-body { border-bottom: none; }
+  .step-title { font-weight: 600; font-size: 15.5px; margin: 3px 0 3px; }
+  .step.checked .step-title { color: var(--ink-soft); text-decoration: line-through; }
+  .step-detail { font-size: 14px; color: var(--ink-soft); }
+  .step-detail .why { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--brand-dark); background: var(--brand-soft); padding: 2px 9px; border-radius: 999px; }
+
+  /* Chips / meta rows */
+  .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 22px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 13px; font-size: 13px; color: var(--ink-soft); box-shadow: var(--shadow);
+  }
+  .chip b { color: var(--ink); font-weight: 600; }
+
+  /* Supplies grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .supply {
+    background: #fbfcfe; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 13px; font-size: 14px; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .supply .s-ico { font-size: 20px; }
+  .supply b { display: block; }
+  .supply span { font-size: 12.5px; color: var(--ink-soft); }
+
+  /* Timer */
+  .timer {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    background: #fbfcfe; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 14px 16px; margin: 14px 0;
+  }
+  .timer .clock { font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; min-width: 96px; }
+  .timer .t-label { font-size: 13.5px; color: var(--ink-soft); flex: 1; min-width: 140px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 9px 16px; font-size: 14px; font-weight: 600;
+    cursor: pointer; background: var(--brand); color: #fff; transition: filter .15s, transform .05s;
+  }
+  .btn:hover { filter: brightness(1.05); }
+  .btn:active { transform: translateY(1px); }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn.small { padding: 6px 12px; font-size: 13px; }
+
+  /* FAQ / accordion */
+  details.faq {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 4px 16px; margin-bottom: 10px;
+  }
+  details.faq summary {
+    cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 15px; list-style: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::before { content: "＋"; color: var(--brand); font-weight: 700; }
+  details.faq[open] summary::before { content: "－"; }
+  details.faq .faq-body { padding: 0 0 14px 26px; font-size: 14.5px; color: var(--ink-soft); }
+
+  /* Glossary */
+  .term { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .term:last-child { border-bottom: none; }
+  .term b { color: var(--brand-dark); }
+
+  /* Home hero */
+  .hero {
+    background: linear-gradient(135deg, #2f7d6e, #3fa38c);
+    color: #fff; border-radius: var(--radius); padding: 34px 32px;
+    box-shadow: var(--shadow); margin-bottom: 24px;
+  }
+  .hero h2 { font-size: 30px; margin: 0 0 10px; }
+  .hero p { font-size: 16px; margin: 0; max-width: 620px; opacity: .95; }
+  .home-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
+  .home-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px; cursor: pointer; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s;
+  }
+  .home-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(31,42,55,.13); }
+  .home-card .hc-ico { font-size: 26px; }
+  .home-card h4 { margin: 10px 0 4px; font-size: 16px; }
+  .home-card p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+  .home-card .hc-progress { margin-top: 12px; font-size: 12px; color: var(--brand-dark); font-weight: 600; }
+
+  .footer-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; }
+  .footer-nav .btn { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+
+  .reset-link { background: none; border: none; color: var(--ink-soft); font-size: 12.5px; cursor: pointer; text-decoration: underline; padding: 4px; }
+
+  .disclaimer {
+    font-size: 12.5px; color: var(--ink-soft); background: #fff;
+    border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 8px;
+  }
+
+  .mobile-fallback {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 28px 18px 60px;
+  }
+  .mobile-fallback .fallback-hero {
+    background: linear-gradient(135deg, #2f7d6e, #3fa38c);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 26px 22px;
+    box-shadow: var(--shadow);
+  }
+  .mobile-fallback h2 { margin: 0 0 8px; font-size: 25px; }
+  .mobile-fallback p { margin: 0 0 12px; }
+  .mobile-fallback .fallback-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-top: 16px;
+    box-shadow: var(--shadow);
+  }
+  .mobile-fallback ol { padding-left: 22px; margin: 10px 0 0; }
+  .mobile-fallback li { margin: 7px 0; }
+
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.4); z-index: 40; }
+
+  /* Interactive learning tools */
+  .interactive-card {
+    background: linear-gradient(180deg, #ffffff, #fbfdfc);
+    border: 1px solid #d9e7e2;
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin: 20px 0;
+    box-shadow: var(--shadow);
+  }
+  .interactive-card h3 { margin: 0 0 8px; font-size: 19px; }
+  .interactive-card .tool-intro { margin: 0 0 16px; color: var(--ink-soft); font-size: 14.5px; }
+  .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .tool-tile {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    padding: 14px;
+    cursor: pointer;
+    transition: transform .15s, border-color .15s, background .15s;
+  }
+  .tool-tile:hover { transform: translateY(-2px); border-color: #b6d8cf; }
+  .tool-tile.active, .tool-tile.selected {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .tool-tile .big { font-size: 28px; display: block; margin-bottom: 8px; }
+  .tool-tile b { display: block; margin-bottom: 4px; }
+  .tool-tile span { color: var(--ink-soft); font-size: 13px; }
+  .flow-map {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .flow-step {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .flow-step:hover { border-color: var(--brand); background: var(--brand-soft); }
+  .flow-step .num {
+    width: 24px; height: 24px; border-radius: 999px;
+    display: inline-grid; place-items: center;
+    background: var(--brand); color: #fff; font-weight: 700; font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .flow-step b { display: block; }
+  .flow-step small { color: var(--ink-soft); }
+  .decision-output, .result-box {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: #fbfcfe;
+    padding: 14px 16px;
+    margin-top: 14px;
+    color: var(--ink);
+  }
+  .decision-output b, .result-box b { color: var(--brand-dark); }
+  .range-row { display: grid; grid-template-columns: minmax(180px, 1fr) 120px; gap: 14px; align-items: center; }
+  input[type="range"] { width: 100%; accent-color: var(--brand); }
+  .number-field, .select-field {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 11px;
+    font: inherit;
+    background: #fff;
+  }
+  .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
+  .calc-grid label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 5px; }
+  .dish-wrap { display: grid; grid-template-columns: 210px 1fr; gap: 18px; align-items: center; }
+  .dish {
+    width: 190px; height: 190px;
+    border-radius: 50%;
+    border: 9px solid #dde8ef;
+    background: radial-gradient(circle at 35% 30%, #fff 0, #fbfdff 42%, #edf6f3 100%);
+    position: relative;
+    box-shadow: inset 0 0 0 2px #cbd9e1, var(--shadow);
+    overflow: hidden;
+  }
+  .cell {
+    position: absolute;
+    width: 11px; height: 8px;
+    border-radius: 50%;
+    background: #6db6a3;
+    border: 1px solid #3e8d7b;
+    opacity: .88;
+  }
+  .hood-scene {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .hood-item {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .hood-item.done {
+    background: var(--ok-bg);
+    border-color: #a6d8b6;
+  }
+  .quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    padding: 12px 14px;
+    margin: 8px 0;
+    cursor: pointer;
+    font: inherit;
+  }
+  .quiz-option.correct { background: var(--ok-bg); border-color: #a6d8b6; color: #14532d; }
+  .quiz-option.incorrect { background: var(--danger-bg); border-color: #f0b3b3; color: #7f1d1d; }
+  .quiz-feedback { min-height: 28px; margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+  .timer.done { border-color: #a6d8b6; background: var(--ok-bg); }
+
+  @media (max-width: 860px) {
+    .sidebar {
+      position: fixed; z-index: 50; left: 0; top: 0; transform: translateX(-100%);
+      transition: transform .25s ease; box-shadow: var(--shadow);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .topbar { display: flex; }
+    .overlay.show { display: block; }
+    .content { padding: 24px 18px 80px; }
+    h2.page-title { font-size: 25px; }
+    .dish-wrap, .hood-scene, .range-row { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    .sidebar, .topbar, .timer .btn, .footer-nav, .reset-link { display: none !important; }
+    .step-body { border-bottom: 1px solid #ddd; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">🧫</div>
+      <div>
+        <h1>Cell Culture Companion</h1>
+        <p>Your friendly step-by-step lab guide</p>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+    <div style="padding: 16px 10px 6px; border-top: 1px solid var(--line); margin-top: 12px;">
+      <button class="reset-link" id="resetBtn">Reset all my progress</button>
+    </div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="hamburger" id="hamburger">☰</button>
+      <h1>Cell Culture Companion</h1>
+    </div>
+    <div class="content" id="content">
+      <div class="mobile-fallback">
+        <div class="fallback-hero">
+          <h2>Cell Culture Companion</h2>
+          <p>Interactive guide for learning how to thaw, feed, split, count, and freeze cells.</p>
+        </div>
+        <div class="fallback-card">
+          <h3>If this looks static on iPhone</h3>
+          <p>iPhone file previews sometimes block the JavaScript that makes this guide interactive.</p>
+          <ol>
+            <li>Open the file from the Files app.</li>
+            <li>Tap the share button.</li>
+            <li>Choose <b>Open in Safari</b> or <b>Open in Chrome</b>, not Quick Look/preview.</li>
+            <li>If it still does not load, put the file on a simple website link (GitHub Pages, Netlify, iCloud web link, etc.).</li>
+          </ol>
+        </div>
+        <div class="fallback-card">
+          <h3>What should appear</h3>
+          <p>You should see an interactive workflow map, clickable safety drills, timers, calculators, a confluency simulator, troubleshooting helper, and quizzes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONTENT — all guidance lives here as data, then gets rendered.
+   Written as general educational guidance for adherent mammalian
+   cell culture (the most common setup in cancer research labs).
+   ============================================================ */
+
+const MODULES = [
+  {
+    id: "home",
+    icon: "🏠",
+    nav: "Welcome",
+    type: "home"
+  },
+
+  {
+    id: "safety",
+    icon: "🧤",
+    nav: "Safety & Protective Gear",
+    title: "Safety & Protective Gear",
+    eyebrow: "Start here",
+    lead: "Cells are grown with warm liquids that microbes love, and some steps use very cold or hazardous materials. Protecting yourself and keeping things clean go hand in hand.",
+    meta: [
+      { ico: "⏱️", label: "Read once", value: "~10 min" },
+      { ico: "🔁", label: "Applies to", value: "Every session" }
+    ],
+    supplies: [
+      { ico: "🧤", name: "Nitrile gloves", note: "Not latex if you can avoid it" },
+      { ico: "🥼", name: "Buttoned lab coat", note: "Long sleeves" },
+      { ico: "🥽", name: "Safety glasses", note: "For splashes" },
+      { ico: "🧴", name: "70% ethanol spray", note: "For hands & surfaces" }
+    ],
+    callouts: [
+      { type: "danger", html: "<b>Golden rule:</b> never eat, drink, chew gum, or touch your face/phone with gloves on. Treat everything in the culture area as if it could contaminate your cells — and as if your cells could contaminate you." }
+    ],
+    steps: [
+      { t: "Tie back long hair and remove dangling jewelry", d: "Anything that can dip into your work area or the flame is a contamination and safety risk.", why: "Keeps the sterile field clean" },
+      { t: "Put on a buttoned lab coat", d: "Long sleeves protect your skin and keep skin flakes (which carry bacteria) out of your cultures.", why: "Barrier both ways" },
+      { t: "Put on gloves and spray them with 70% ethanol", d: "Rub hands together like hand sanitizer and let them air-dry. Re-spray whenever you touch something outside the hood.", why: "70% ethanol kills most microbes on contact" },
+      { t: "Wear safety glasses for risky steps", d: "Especially when handling liquid nitrogen, opening frozen vials, or using bleach.", why: "Protects your eyes from splashes and vial bursts" },
+      { t: "Know where the essentials are", d: "Locate the nearest sink, eyewash station, first-aid kit, spill kit, and biohazard waste before you begin.", why: "Seconds matter in an emergency" },
+      { t: "Change gloves when they get contaminated", d: "If you touch your face, the floor, a door handle, or a spill — swap gloves. Never reuse a torn glove.", why: "One touch can ruin a whole flask" }
+    ],
+    faqs: [
+      { q: "Why 70% ethanol and not 100%?", a: "A little water actually makes it more effective — pure ethanol evaporates too fast and dries out microbes into a dormant state instead of killing them. 70% penetrates and kills far better." },
+      { q: "Do gloves protect the cells or protect me?", a: "Both. They keep the natural microbes on your skin away from the cells, and they keep the cells, media, and chemicals off your skin." }
+    ]
+  },
+
+  {
+    id: "nitrogen",
+    icon: "❄️",
+    nav: "Liquid Nitrogen Safety",
+    title: "Handling Liquid Nitrogen Safely",
+    eyebrow: "Cold storage",
+    lead: "Cells are stored long-term frozen in liquid nitrogen at about −196 °C. It keeps cells alive for years, but it can cause instant frostbite and, in a closed room, can push out oxygen. Respect it and it's completely routine.",
+    meta: [
+      { ico: "🌡️", label: "Temperature", value: "≈ −196 °C" },
+      { ico: "⏱️", label: "Trip to tank", value: "2–5 min" }
+    ],
+    supplies: [
+      { ico: "🧤", name: "Cryo-gloves", note: "Loose, insulated — over normal gloves" },
+      { ico: "🥽", name: "Face shield / goggles", note: "Vials can burst" },
+      { ico: "👞", name: "Closed shoes", note: "No sandals, ever" },
+      { ico: "🪣", name: "Small dewar / bucket", note: "To carry the vial" }
+    ],
+    callouts: [
+      { type: "danger", html: "<b>Two real dangers:</b> (1) Frostbite — the liquid and anything touching it are cold enough to freeze skin instantly. (2) Suffocation — nitrogen gas is invisible and odorless and displaces oxygen. Only use it in a well-ventilated room, never a small closed one." },
+      { type: "warn", html: "<b>Vials can explode.</b> If liquid nitrogen seeped into a vial, it turns to gas and builds huge pressure as it warms. Always wear a face shield when removing vials, and let them warm behind a barrier or in your thawing water bath — never near your face." }
+    ],
+    steps: [
+      { t: "Put on cryo-gloves and a face shield", d: "Cryo-gloves go over your normal nitrile gloves. They should be loose so you can shake them off fast if liquid gets inside.", why: "Instant frostbite protection" },
+      { t: "Open the tank lid slowly", d: "Let the cold vapor settle. Never lean your face directly over the opening.", why: "Avoid a cold-gas blast to the face" },
+      { t: "Find your vial using the tank map/log", d: "Every vial has a recorded position (tower, cane, box, slot). Note it from the freezer log before you reach in.", why: "Minimizes how long the tank stays open" },
+      { t: "Lift the cane/box and grab your vial quickly", d: "Work efficiently — don't let your arm linger in the cold. Place the vial in your carrying bucket.", why: "Protects your arm and keeps other vials cold" },
+      { t: "Close the tank and confirm it's sealed", d: "Make sure the lid is properly seated so nitrogen doesn't boil off.", why: "A poorly closed tank empties and thaws everyone's cells" },
+      { t: "Carry the vial to the hood in a covered container", d: "Head straight to your thawing step. Keep the vial upright.", why: "Prevents drops and warming" }
+    ],
+    faqs: [
+      { q: "What if liquid nitrogen touches my skin?", a: "Do not rub it. Remove any clothing that isn't frozen to the skin, warm the area gently with lukewarm (not hot) water, and tell your supervisor. Get medical help for anything more than a mild, brief contact." },
+      { q: "Why does the room have an oxygen alarm?", a: "Because nitrogen gas is invisible and can quietly replace the air you breathe. If an oxygen alarm sounds, leave the room immediately and don't go back in until it's cleared." },
+      { q: "Can I store vials in the neck of the tank?", a: "Follow your lab's rule. Vapor-phase (above the liquid) is common and reduces explosion risk versus liquid-phase. Your supervisor will show you which your lab uses." }
+    ]
+  },
+
+  {
+    id: "aseptic",
+    icon: "🧼",
+    nav: "Clean Technique & Hood Setup",
+    title: "Aseptic Technique & Setting Up the Hood",
+    eyebrow: "The #1 skill",
+    lead: "\"Aseptic\" means working so that no unwanted microbes get into your cells. Almost all lost cultures come from contamination, so this is the single most important habit to build. You'll do your work inside a biosafety cabinet (\"the hood\").",
+    meta: [
+      { ico: "🌬️", label: "Where", value: "Biosafety cabinet" },
+      { ico: "⏱️", label: "Setup", value: "~10 min" },
+      { ico: "🔥", label: "Warm first", value: "Media to 37 °C" }
+    ],
+    supplies: [
+      { ico: "🧴", name: "70% ethanol", note: "Spray bottle" },
+      { ico: "🧻", name: "Lint-free wipes", note: "Or paper towels" },
+      { ico: "🚿", name: "Aspirator / vacuum", note: "With a waste trap" },
+      { ico: "♨️", name: "37 °C water bath", note: "To warm media" },
+      { ico: "🧪", name: "Sterile pipettes", note: "Individually wrapped" }
+    ],
+    callouts: [
+      { type: "info", html: "<b>The hood is not a fume hood.</b> A biosafety cabinet blows a curtain of filtered (HEPA) air to keep your cells clean and you protected. Don't block the front and back air grilles with clutter — that breaks the protective airflow." },
+      { type: "warn", html: "<b>Warm your media, but not too long.</b> Bring media and reagents to 37 °C in the water bath before use so you don't shock the cells. Don't leave media sitting warm for hours — it degrades. Wipe the bottle dry and spray with ethanol before it enters the hood (water baths are germy)." }
+    ],
+    steps: [
+      { t: "Turn on the hood and let it run", d: "Switch on the blower (and turn the UV light off if it was on). Let airflow stabilize for a few minutes.", why: "Establishes the clean-air curtain" },
+      { t: "Wipe the work surface with 70% ethanol", d: "Spray and wipe the floor and side walls of the hood, working from the back toward the front.", why: "Removes microbes before you start" },
+      { t: "Warm media and reagents to 37 °C", d: "Place your media, PBS, and trypsin in the 37 °C water bath. Dry and ethanol-wipe each bottle before putting it in the hood.", why: "Cold liquids stress cells; wet bottles carry germs" },
+      { t: "Bring in only what you need", d: "Spray every item with ethanol as it enters. Arrange things so clean items are upstream and waste is at the front edge.", why: "Less clutter = better airflow, fewer mistakes" },
+      { t: "Work in the middle of the hood", d: "Keep your hands and open bottles at least ~15 cm inside, never right at the front edge.", why: "The very front is where room air mixes in" },
+      { t: "Keep bottles closed until needed; flame or work fast", d: "Open one thing at a time, don't wave your hands over open bottlenecks, and re-cap promptly.", why: "Every open lid is an entry point for microbes" },
+      { t: "Never put your hands over an open sterile container", d: "Reach around, not over. Point pipettes down, not resting on surfaces.", why: "Falling skin/particles land right in your media" },
+      { t: "Clean up and wipe down when finished", d: "Remove waste, ethanol-wipe the surfaces again, and turn the blower off (or to standby) per your lab's rule.", why: "Leaves the hood ready and clean for the next person" }
+    ],
+    faqs: [
+      { q: "Should I use the UV light?", a: "Only when the hood is empty and unused (e.g., overnight), and never while you or anything you care about is inside — UV harms eyes, skin, and cells, and degrades plastics. Follow your lab's policy; many labs no longer rely on it." },
+      { q: "How do I keep pipettes sterile?", a: "Only open the wrapper at the tip end, don't let the tip touch anything non-sterile (bottle rims, your gloves, the hood floor), and if it touches something, get a new one. When in doubt, throw it out — pipettes are cheap, your cells aren't." },
+      { q: "One flask at a time?", a: "Yes — especially as a beginner. Work on a single cell line/flask at a time and close it before opening the next. This prevents cross-contamination between different cell lines." }
+    ]
+  },
+
+  {
+    id: "thaw",
+    icon: "🔥",
+    nav: "Thawing Cells",
+    title: "Thawing Cells From the Freezer",
+    eyebrow: "Waking cells up",
+    lead: "This is usually your starting point: taking a frozen vial from liquid nitrogen and bringing the cells back to life in a flask. Speed matters here — the freezing protectant (DMSO) is toxic to cells at warm temperatures, so you thaw fast and dilute it out quickly.",
+    meta: [
+      { ico: "⏱️", label: "Total time", value: "~15–20 min" },
+      { ico: "♨️", label: "Thaw at", value: "37 °C water bath" },
+      { ico: "🎯", label: "Goal", value: "Cells in a flask, in the incubator" }
+    ],
+    supplies: [
+      { ico: "🧊", name: "Frozen vial", note: "From the nitrogen tank" },
+      { ico: "♨️", name: "37 °C water bath", note: "To thaw" },
+      { ico: "🍾", name: "Warm growth media", note: "~9 mL, 37 °C" },
+      { ico: "🧪", name: "15 mL tube + flask", note: "Sterile" },
+      { ico: "🌀", name: "Centrifuge", note: "For spin-down" }
+    ],
+    callouts: [
+      { type: "warn", html: "<b>Work quickly but gently.</b> From water bath to diluted-in-media should take just a couple of minutes. But once cells are in media, treat them softly — no rough pipetting." },
+      { type: "info", html: "<b>Why the spin step?</b> Centrifuging lets you pour off the old freezing liquid (with the toxic DMSO) and resuspend the cells in fresh, clean media." }
+    ],
+    steps: [
+      { t: "Warm your growth media and prepare a labeled flask", d: "Have ~9 mL of 37 °C media ready in a 15 mL tube, and a flask labeled with cell line, your initials, and the date.", why: "Everything ready = faster, gentler thaw" },
+      { t: "Retrieve the vial (see Liquid Nitrogen section) with a face shield", d: "Carry it to the hood in a covered container.", why: "Safety first" },
+      { t: "Thaw in the 37 °C water bath — about 1–2 minutes", d: "Hold or float the vial in the water, swirling gently, until just a tiny ice sliver remains. Keep the cap above the water line.", why: "Fast thaw protects the cells; cap above water avoids contamination" },
+      { t: "Spray the vial with 70% ethanol and move to the hood", d: "Dry and ethanol-wipe before it enters the clean area.", why: "Water baths are full of microbes" },
+      { t: "Gently transfer cells into ~9 mL warm media", d: "Pipette the ~1 mL of thawed cells drop by drop into the tube of media, mixing slowly.", why: "Slow dilution reduces osmotic shock and washes out DMSO" },
+      { t: "Centrifuge gently (typically ~200–300 × g, ~5 min)", d: "Use the speed in your lab's protocol for your cell line. A soft pellet should form at the bottom.", why: "Separates cells from the DMSO-containing liquid" },
+      { t: "Aspirate the liquid, leaving the pellet", d: "Carefully remove the liquid without disturbing the pellet at the bottom of the tube.", why: "Removes the toxic DMSO" },
+      { t: "Resuspend the pellet in fresh warm media", d: "Add a few mL of media and pipette gently up and down until the cells are evenly floating (no clumps).", why: "Even single-cell suspension grows best" },
+      { t: "Transfer to the labeled flask and top up with media", d: "Add the cell suspension to your flask and bring it to the total volume your protocol specifies.", why: "Gives cells room and nutrients" },
+      { t: "Place in the 37 °C, 5% CO₂ incubator", d: "Gently rock the flask side-to-side (not swirl) to spread cells evenly, then set it down flat.", why: "Even spreading = even attachment and growth" },
+      { t: "Check the next day and change the media", d: "The morning after, look under the microscope and replace the media (see Feeding). Dead cells and leftover DMSO get washed away.", why: "Fresh media helps survivors recover" }
+    ],
+    faqs: [
+      { q: "Some labs skip the centrifuge step — why?", a: "For DMSO-sensitive or fragile cells, some protocols just drip the thawed cells straight into a flask with lots of media and change the media a few hours later. Both approaches remove the DMSO — follow your cell line's protocol." },
+      { q: "How swirl vs. rock the flask?", a: "Rock it gently forward-back and left-right in straight lines. Swirling in circles pushes all the cells to the center, so they clump there instead of spreading out." }
+    ]
+  },
+
+  {
+    id: "feed",
+    icon: "🍶",
+    nav: "Feeding (Changing Media)",
+    title: "Feeding Cells (Changing the Media)",
+    eyebrow: "Daily care",
+    lead: "Cells eat nutrients from the pink/red liquid (\"media\") and release waste into it. Every couple of days you replace the old media with fresh — this is \"feeding\". It's the most routine task you'll do.",
+    meta: [
+      { ico: "🗓️", label: "How often", value: "Every 2–3 days" },
+      { ico: "⏱️", label: "Time", value: "~5–10 min" },
+      { ico: "🎨", label: "Watch the color", value: "Red = happy" }
+    ],
+    supplies: [
+      { ico: "🍾", name: "Fresh media", note: "Warmed to 37 °C" },
+      { ico: "🚿", name: "Aspirator", note: "Or pipette to remove old media" },
+      { ico: "🧪", name: "Sterile pipettes", note: "New for fresh media" }
+    ],
+    callouts: [
+      { type: "info", html: "<b>Read the color of the media.</b> Most media contains a pH indicator (phenol red). <b>Salmon/red</b> = healthy. <b>Yellow/orange</b> = acidic, cells are hungry or overgrown — feed or split them. <b>Purple/pink</b> = too alkaline, often means few cells or a CO₂ problem." },
+      { type: "warn", html: "<b>Don't let the cells dry out.</b> Adherent cells must stay covered in liquid. Work one flask at a time and add fresh media promptly after removing the old." }
+    ],
+    steps: [
+      { t: "Check the cells under the microscope first", d: "Note the color of the media and roughly how full the surface is (confluency). Decide: just feed, or is it time to split?", why: "Feeding vs. splitting depends on how crowded they are" },
+      { t: "Warm fresh media to 37 °C and set up the hood", d: "Ethanol-wipe the bottle, bring it into the clean hood.", why: "Cold media shocks cells" },
+      { t: "Tilt the flask and remove the old media", d: "Aspirate or pipette off the spent media from the corner, without touching the cell layer on the bottom.", why: "The cells are stuck to the bottom — don't scrape them" },
+      { t: "Gently add fresh media down the side wall", d: "Let it run down the side, not directly onto the cells, to avoid blasting them off.", why: "A gentle stream keeps cells attached" },
+      { t: "Return the flask to the incubator", d: "Loosen or set the cap per your flask type (vented caps stay closed; plug-seal caps are left slightly loose for gas exchange).", why: "Cells need the incubator's CO₂ and humidity" }
+    ],
+    faqs: [
+      { q: "Do I always need to remove ALL the old media?", a: "For a routine feed, yes — replace it fully. Some sensitive cells prefer a half-change (remove half, add fresh) to keep helpful factors they've secreted. Follow your protocol." },
+      { q: "Why is my media yellow after one day?", a: "Either too many cells (they're overgrown — time to split) or, rarely, contamination (cloudy + very fast yellowing + bad smell). Check under the microscope." }
+    ]
+  },
+
+  {
+    id: "split",
+    icon: "🧬",
+    nav: "Splitting / Multiplying Cells",
+    title: "Splitting Cells — \"Multiplying\" Them",
+    eyebrow: "The main event",
+    lead: "This is the heart of your job. When cells fill up their flask, they stop growing. \"Splitting\" (also called passaging or subculturing) means detaching them and moving a fraction into new flasks with fresh media — so they keep dividing. That's how you multiply and maintain your cell population.",
+    meta: [
+      { ico: "📏", label: "Split when", value: "~80–90% confluent" },
+      { ico: "⏱️", label: "Time", value: "~20–30 min" },
+      { ico: "✂️", label: "Detach with", value: "Trypsin" },
+      { ico: "🔢", label: "Typical split", value: "1:3 to 1:10" }
+    ],
+    supplies: [
+      { ico: "💧", name: "PBS (wash buffer)", note: "37 °C, no calcium/magnesium" },
+      { ico: "✂️", name: "Trypsin-EDTA", note: "Detaches cells, warmed" },
+      { ico: "🍾", name: "Fresh growth media", note: "37 °C — also stops trypsin" },
+      { ico: "🧪", name: "New flasks", note: "Labeled" },
+      { ico: "🌀", name: "Centrifuge (optional)", note: "Depending on protocol" }
+    ],
+    callouts: [
+      { type: "info", html: "<b>What \"confluency\" means:</b> the percentage of the flask bottom covered by cells. At ~80–90% they're crowded but still healthy — the sweet spot to split. If they go 100%+ (fully packed), they get stressed and some cell types change behavior or die." },
+      { type: "warn", html: "<b>Trypsin is powerful — don't over-do it.</b> It's an enzyme that cuts the \"glue\" holding cells to the flask. Left too long, it damages the cells themselves. Use the minimum time that gets them to detach, then neutralize it with media (which contains serum that stops trypsin)." },
+      { type: "info", html: "<b>What is a \"split ratio\"?</b> 1:5 means you put 1 part of your cells into a flask and grow them up with fresh media to 5× the area — i.e., you seeded one-fifth as densely. A bigger ratio (1:10) means fewer cells to start, so it takes longer to fill up again." }
+    ],
+    steps: [
+      { t: "Check confluency under the microscope", d: "Confirm cells are ~80–90% covering the bottom and look healthy. If not confluent yet, just feed them and wait.", why: "Splitting too early wastes cells; too late stresses them" },
+      { t: "Warm PBS, trypsin, and media to 37 °C; set up the hood", d: "Ethanol-wipe every bottle before it enters the clean area.", why: "Cold reagents slow detachment and stress cells" },
+      { t: "Remove the old media", d: "Aspirate or pipette off all the spent media from the flask.", why: "Serum in old media would block the trypsin" },
+      { t: "Wash gently with PBS, then remove it", d: "Add a few mL of PBS, rock to rinse the whole surface, then aspirate. This washes away leftover serum and calcium.", why: "Serum & calcium stop trypsin from working" },
+      { t: "Add trypsin to cover the cells", d: "Add just enough to coat the bottom (e.g., ~1–2 mL for a T25). Rock to spread it evenly.", why: "Even coverage = even detachment" },
+      { t: "Incubate ~2–5 min at 37 °C", d: "Put it back in the incubator briefly. Then check under the microscope — cells should round up and float free. A gentle tap on the side helps release them.", why: "Warmth activates trypsin; watch so you don't over-treat" },
+      { t: "Neutralize with fresh media (usually 2× the trypsin volume)", d: "Add media containing serum to stop the trypsin. Pipette gently over the surface to wash off any remaining cells.", why: "Serum deactivates trypsin, protecting the cells" },
+      { t: "Break up clumps into a single-cell suspension", d: "Pipette up and down a few times gently to get evenly separated cells (don't create bubbles/foam).", why: "Clumps grow unevenly and mess up counting" },
+      { t: "(Optional) Count the cells", d: "If your protocol seeds by number, count now — see the Counting Cells section. Otherwise use a simple ratio.", why: "Reproducible experiments need known cell numbers" },
+      { t: "Seed a fraction into new labeled flasks", d: "For a 1:5 split, put one-fifth of the suspension into a new flask (or the counted number of cells), and top up with fresh media to the full volume.", why: "Gives cells room to divide again" },
+      { t: "Label each flask: cell line, passage #, date, your initials", d: "Increase the passage number by one from the parent flask (e.g., P12 → P13).", why: "Tracks how many times cells have been split — old cells change" },
+      { t: "Rock to distribute evenly and return to the incubator", d: "Gently rock forward-back and side-to-side (don't swirl), then place flat in the 37 °C, 5% CO₂ incubator.", why: "Even spreading = even, healthy growth" }
+    ],
+    faqs: [
+      { q: "How do I choose the split ratio?", a: "It depends on how fast your cells grow and when you next want them confluent. Fast-growing cells split 1:10 and refill in a few days; slower ones split 1:3. Your lab's protocol for each cell line will tell you — start by following it exactly." },
+      { q: "Cells won't detach — what now?", a: "Give it another minute at 37 °C and tap the flask firmly on the side. If still stuck, they may have needed a better PBS wash (leftover serum blocks trypsin), or the trypsin may be old/cold. Never scrape aggressively for routine passaging." },
+      { q: "What is a \"passage number\" and why track it?", a: "It counts how many times the cells have been split. Over many passages, cells can drift genetically and behave differently, so experiments use cells within a defined passage range. Always record it on the flask." },
+      { q: "Do I always centrifuge when splitting?", a: "Not always. For a simple maintenance split you can seed straight from the neutralized suspension. You centrifuge when you need to remove the trypsin/media completely or resuspend at a precise concentration." }
+    ]
+  },
+
+  {
+    id: "count",
+    icon: "🔢",
+    nav: "Counting Cells",
+    title: "Counting Cells (Hemocytometer)",
+    eyebrow: "Know your numbers",
+    lead: "For real experiments you often need to know how many cells you have, so you can seed an exact number. The classic tool is a hemocytometer — a special glass slide with a tiny etched grid you count under the microscope. (Many labs also use an automated cell counter, which does the math for you.)",
+    meta: [
+      { ico: "🔬", label: "Tool", value: "Hemocytometer + microscope" },
+      { ico: "⏱️", label: "Time", value: "~10 min" },
+      { ico: "🎨", label: "Stain", value: "Trypan blue (dead = blue)" }
+    ],
+    supplies: [
+      { ico: "🔬", name: "Hemocytometer + coverslip", note: "Cleaned with ethanol" },
+      { ico: "🔵", name: "Trypan blue", note: "Stains dead cells blue" },
+      { ico: "🧪", name: "Your cell suspension", note: "Well mixed" },
+      { ico: "🖱️", name: "Tally counter", note: "Or count on screen" }
+    ],
+    callouts: [
+      { type: "info", html: "<b>Trypan blue trick:</b> live cells push the dye out and stay bright/clear; dead cells let it in and turn blue. So you can count total and living cells at once, and get a \"viability\" percentage." },
+      { type: "info", html: "<b>The math (standard hemocytometer):</b> average count per large corner square × dilution factor × 10,000 = cells per mL. The 10,000 comes from the fixed volume above one square. Multiply by your total volume for the grand total." }
+    ],
+    steps: [
+      { t: "Mix your cell suspension well", d: "Pipette gently so cells are evenly distributed — a settled sample gives a wrong count.", why: "Uneven sample = wrong number" },
+      { t: "Mix a small sample with trypan blue", d: "Commonly 1:1 (e.g., 10 µL cells + 10 µL trypan blue). Remember this dilution — it's your dilution factor (2× here).", why: "Lets you see and exclude dead cells" },
+      { t: "Load ~10 µL under the coverslip", d: "Touch the pipette tip to the edge of the coverslip and let capillary action pull it under the grid. Don't overfill.", why: "A fixed thin layer makes the volume known" },
+      { t: "Focus on the grid under the microscope", d: "Find the large corner squares (usually a 4×4 grid in each corner).", why: "You count within these defined squares" },
+      { t: "Count cells in the 4 corner squares", d: "Count live (clear) cells. To avoid double counting, count cells touching the top & left border, skip those on the bottom & right.", why: "Consistent border rule = accurate count" },
+      { t: "Average the four squares", d: "Add the four counts and divide by 4 to get the average per square.", why: "Averaging smooths out uneven spots" },
+      { t: "Apply the formula", d: "cells/mL = average × dilution factor × 10,000. Then × total mL = total cells.", why: "Converts your count into a real concentration" },
+      { t: "Calculate the volume to seed", d: "volume to add = (cells you want) ÷ (cells per mL). Add that to your new flask/plate and top up with media.", why: "Gives the exact seeding density your experiment needs" }
+    ],
+    faqs: [
+      { q: "What if there are way too many cells to count?", a: "Dilute your sample more (e.g., 1:10 with media) before adding trypan blue, and update your dilution factor. Aim for roughly 20–100 cells per large square — comfortable to count accurately." },
+      { q: "How do I get viability %?", a: "Viability % = (live cells ÷ total cells) × 100. Count the clear ones as live and the blue ones as dead. Healthy cultures are usually well above 90%." }
+    ]
+  },
+
+  {
+    id: "freeze",
+    icon: "🧊",
+    nav: "Freezing Cells for Storage",
+    title: "Freezing Cells for Long-Term Storage",
+    eyebrow: "Banking your cells",
+    lead: "When you have healthy, low-passage cells, you freeze extras to store in liquid nitrogen as a backup — so you always have a fresh, clean stock to thaw later. The key is a protectant (DMSO) and slow, gentle cooling.",
+    meta: [
+      { ico: "🧪", label: "Protectant", value: "~10% DMSO" },
+      { ico: "🐢", label: "Cool", value: "Slowly (~1 °C/min)" },
+      { ico: "🎯", label: "Freeze when", value: "Healthy & ~80–90% confluent" }
+    ],
+    supplies: [
+      { ico: "🧊", name: "Cryovials", note: "Labeled, freezer-safe" },
+      { ico: "🧪", name: "Freezing media", note: "Media + serum + ~10% DMSO" },
+      { ico: "🐢", name: "Slow-cooling container", note: "Or −80 °C freezer overnight" },
+      { ico: "🖊️", name: "Cryo-marker/labels", note: "Won't rub off when frozen" }
+    ],
+    callouts: [
+      { type: "warn", html: "<b>DMSO is toxic to cells at room temperature.</b> Once you add freezing media, don't dawdle — get vials into cold storage promptly. (And when thawing later, dilute it out fast.)" },
+      { type: "info", html: "<b>Why slow cooling?</b> Freezing too fast forms sharp ice crystals that puncture cells. About 1 °C per minute lets water leave the cells gently. A cheap alcohol-filled cooling box in a −80 °C freezer does this automatically." }
+    ],
+    steps: [
+      { t: "Start with healthy, low-passage cells", d: "Detach and count them as in Splitting and Counting.", why: "You want your backup stock to be the best cells" },
+      { t: "Centrifuge and remove the media", d: "Spin down to a pellet and aspirate the liquid.", why: "So you can resuspend at the right freezing density" },
+      { t: "Resuspend in cold freezing media", d: "Gently resuspend to your protocol's density (often ~1–5 million cells/mL) in media containing ~10% DMSO.", why: "DMSO protects cells from ice damage" },
+      { t: "Aliquot into labeled cryovials", d: "Usually ~1 mL per vial. Label with cell line, passage #, date, and your initials using a cryo-marker.", why: "Frozen labels must survive years in the tank" },
+      { t: "Cool slowly to −80 °C", d: "Put vials in a slow-cooling container and into the −80 °C freezer overnight (or use a controlled-rate freezer).", why: "~1 °C/min prevents damaging ice crystals" },
+      { t: "Transfer to the liquid nitrogen tank the next day", d: "Wearing cryo-gloves and a face shield, move vials into their assigned tank position and record it in the freezer log.", why: "−80 °C is only for short-term; nitrogen is for years" },
+      { t: "Record everything in the cell log", d: "Note the cell line, passage, date, number of vials, and exact tank location.", why: "So anyone can find and trust the stock later" }
+    ],
+    faqs: [
+      { q: "How long can cells stay in liquid nitrogen?", a: "Effectively indefinitely — many years — as long as the tank stays topped up with nitrogen and vials stay in the vapor/liquid. That's why the tank level is monitored carefully." },
+      { q: "Can I skip the −80 °C step and go straight to nitrogen?", a: "No — that's too fast and kills most cells. The slow cool to −80 °C first is essential unless you use a controlled-rate freezer." }
+    ]
+  },
+
+  {
+    id: "trouble",
+    icon: "🔍",
+    nav: "Health Checks & Troubleshooting",
+    title: "Checking Cell Health & Troubleshooting",
+    eyebrow: "Reading your cells",
+    lead: "A quick daily look under the microscope tells you almost everything. Here's how to tell healthy cells from trouble, and what the common problems look like.",
+    meta: [
+      { ico: "🔬", label: "Do", value: "A daily microscope check" },
+      { ico: "👀", label: "Watch for", value: "Color, clarity, shape" }
+    ],
+    callouts: [
+      { type: "ok", html: "<b>Healthy signs:</b> media is clear and salmon-red; cells are attached, spread out, with defined edges; they're multiplying steadily; no floating debris or cloudiness." },
+      { type: "danger", html: "<b>Contamination — act fast:</b> if you see cloudiness, a color change overnight to yellow, tiny fast-moving specks (bacteria), fuzzy strands (fungi/mold), or a bad smell — <b>do not open it in the shared hood.</b> Remove it, tell your supervisor, and follow the lab's contamination protocol so it doesn't spread to other cultures." }
+    ],
+    faqs: [
+      { q: "Tiny dots swimming between my cells?", a: "Likely bacterial contamination — the media often turns cloudy and yellow fast. The culture usually can't be saved; remove and dispose of it per protocol, and clean the hood and incubator." },
+      { q: "Fuzzy filaments or 'hairy' clumps?", a: "Likely fungal/mold or yeast contamination. Same response: don't open it in the shared hood, dispose of it, and decontaminate. Check your sterile technique and reagents." },
+      { q: "Cells look round, granular, or detached but no obvious microbes?", a: "They may be stressed or dying — causes include old media, wrong pH (check the color), over-confluency, over-trypsinization, or an incubator problem (temperature/CO₂). Feed or split, and check the incubator settings." },
+      { q: "My media keeps turning purple, not red.", a: "Too alkaline — often too few cells for the flask, or a CO₂ problem in the incubator. Verify the incubator CO₂ is around 5% and that flask caps allow gas exchange as intended." },
+      { q: "How do I know cells are growing well?", a: "Confluency increases day over day at a predictable rate, cells keep their normal shape, and the media gradually turns from red toward orange as they consume nutrients (then you feed/split). Consistency is the sign of a happy culture." }
+    ]
+  },
+
+  {
+    id: "glossary",
+    icon: "📖",
+    nav: "Glossary",
+    title: "Glossary of Lab Words",
+    eyebrow: "Plain-English dictionary",
+    lead: "Every new job has its own vocabulary. Here are the words you'll hear most, in plain language.",
+    terms: [
+      { t: "Aseptic technique", d: "Working in a way that keeps unwanted microbes out of your cells." },
+      { t: "Biosafety cabinet / hood", d: "The cabinet with filtered airflow where you do your sterile work." },
+      { t: "Confluency", d: "How much of the flask bottom is covered by cells, as a percentage." },
+      { t: "Cryopreservation", d: "Freezing cells for long-term storage (in liquid nitrogen)." },
+      { t: "Cryovial", d: "The small tube cells are frozen in." },
+      { t: "DMSO", d: "A protectant added before freezing that stops ice from damaging cells. Toxic to cells when warm." },
+      { t: "Hemocytometer", d: "A glass slide with an etched grid used to count cells under a microscope." },
+      { t: "Incubator", d: "The warm (37 °C), humid, 5% CO₂ box where cells live and grow." },
+      { t: "Media (growth medium)", d: "The nutrient liquid cells feed on; usually pink/red." },
+      { t: "Passage / subculture", d: "Splitting cells into new flasks so they keep growing; also the count of how many times that's been done." },
+      { t: "PBS", d: "A gentle salt solution used to rinse cells." },
+      { t: "Phenol red", d: "The pH indicator dye that makes media red (neutral), yellow (acidic), or purple (alkaline)." },
+      { t: "Seeding", d: "Placing a chosen number/fraction of cells into a new flask." },
+      { t: "Serum (e.g., FBS)", d: "A nutrient-rich additive in media; also neutralizes trypsin." },
+      { t: "Split ratio", d: "The fraction of cells moved to a new flask, e.g., 1:5." },
+      { t: "Trypsin", d: "An enzyme that detaches adherent cells from the flask." },
+      { t: "Trypan blue", d: "A dye that stains dead cells blue, used when counting." },
+      { t: "Viability", d: "The percentage of your cells that are alive." }
+    ]
+  }
+];
+
+/* ============================================================
+   STATE (saved in the browser so progress isn't lost)
+   ============================================================ */
+const STORE_KEY = "cellCultureCompanion.v1";
+let state = loadState();
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { checks: {} }; }
+  catch (error) { return { checks: {} }; }
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (error) {}
+}
+function isChecked(moduleId, i) { return !!(state.checks[moduleId] && state.checks[moduleId][i]); }
+function setChecked(moduleId, i, val) {
+  state.checks[moduleId] = state.checks[moduleId] || {};
+  state.checks[moduleId][i] = val;
+  saveState();
+}
+function moduleProgress(m) {
+  if (!m.steps || !m.steps.length) return null;
+  const total = m.steps.length;
+  let done = 0;
+  for (let i = 0; i < total; i++) if (isChecked(m.id, i)) done++;
+  return { done, total };
+}
+
+/* ============================================================
+   INTERACTIVE TOOLS
+   ============================================================ */
+function renderInteractivePanel(m) {
+  const tools = {
+    safety: `
+      <div class="interactive-card" data-tool="safety">
+        <h3>Interactive: choose the right protection</h3>
+        <p class="tool-intro">Click the protective gear you should have before starting sterile cell culture work.</p>
+        <div class="tool-grid" data-choice-group="gear">
+          ${[
+            ["🧤", "Nitrile gloves", "Correct — protect you and the cells."],
+            ["🥼", "Buttoned lab coat", "Correct — protects skin and keeps particles out."],
+            ["🥽", "Safety glasses", "Correct — essential for splashes and frozen vials."],
+            ["📱", "Phone on the bench", "Not in the clean work area. Phones are very dirty."]
+          ].map((x, i) => `<div class="tool-tile" data-choice="${i < 3 ? "good" : "bad"}"><span class="big">${x[0]}</span><b>${x[1]}</b><span>${x[2]}</span></div>`).join("")}
+        </div>
+        <div class="decision-output" id="gearOutput">Pick the items she should use before beginning.</div>
+      </div>`,
+    nitrogen: `
+      <div class="interactive-card" data-tool="nitrogen">
+        <h3>Interactive: liquid nitrogen safety drill</h3>
+        <p class="tool-intro">Choose the safest action for each situation.</p>
+        <div class="tool-grid">
+          <div class="tool-tile quiz-pick" data-good="true"><span class="big">🛡️</span><b>Face shield + cryo-gloves</b><span>Use before removing frozen vials.</span></div>
+          <div class="tool-tile quiz-pick" data-good="false"><span class="big">👀</span><b>Lean over the tank</b><span>Unsafe: cold vapor and oxygen displacement risk.</span></div>
+          <div class="tool-tile quiz-pick" data-good="false"><span class="big">🚪</span><b>Use in a closed tiny room</b><span>Unsafe: nitrogen can displace oxygen.</span></div>
+          <div class="tool-tile quiz-pick" data-good="true"><span class="big">📋</span><b>Check the tank map first</b><span>Correct: minimize time with the tank open.</span></div>
+        </div>
+        <div class="decision-output" id="nitrogenOutput">Tap the safe choices.</div>
+      </div>`,
+    aseptic: `
+      <div class="interactive-card" data-tool="hood">
+        <h3>Interactive: set up the hood</h3>
+        <p class="tool-intro">Tap each hood setup task as if you were preparing the cabinet.</p>
+        <div class="hood-scene">
+          ${[
+            ["🌬️", "Blower on", "Let airflow stabilize before work."],
+            ["🧴", "Ethanol wipe", "Clean the surface and side walls."],
+            ["♨️", "Warm media", "Warm, dry, then ethanol-wipe bottles."],
+            ["🧪", "Only needed items", "Keep the airflow path uncluttered."]
+          ].map(x => `<div class="hood-item"><b>${x[0]} ${x[1]}</b><br><span>${x[2]}</span></div>`).join("")}
+        </div>
+        <div class="decision-output" id="hoodOutput">0 of 4 setup tasks complete.</div>
+      </div>`,
+    thaw: `
+      <div class="interactive-card" data-tool="timers">
+        <h3>Interactive: thawing timers</h3>
+        <p class="tool-intro">Practice the rhythm: fast thaw, then a gentle spin if your protocol uses one.</p>
+        ${renderTimer("thaw-fast", 120, "Fast thaw window — aim for about 1–2 minutes until only a tiny ice sliver remains.")}
+        ${renderTimer("spin-soft", 300, "Gentle centrifuge practice timer — check your lab's exact speed and time.")}
+      </div>`,
+    feed: `
+      <div class="interactive-card" data-tool="media">
+        <h3>Interactive: media color helper</h3>
+        <p class="tool-intro">Choose the color you see and the app explains what it usually means.</p>
+        <select class="select-field" id="mediaColor">
+          <option value="">Choose a media color...</option>
+          <option value="red">Salmon/red</option>
+          <option value="yellow">Yellow/orange</option>
+          <option value="purple">Purple/pink</option>
+          <option value="cloudy">Cloudy or particles</option>
+        </select>
+        <div class="decision-output" id="mediaOutput">Select a color to get a practical next step.</div>
+      </div>`,
+    split: `
+      <div class="interactive-card" data-tool="split">
+        <h3>Interactive: confluency simulator + split calculator</h3>
+        <p class="tool-intro">Move the slider to see when cells are ready to split, then calculate a simple ratio split.</p>
+        <div class="dish-wrap">
+          <div class="dish" id="cellDish" aria-label="visual confluency dish"></div>
+          <div>
+            <div class="range-row">
+              <input type="range" id="confluencyRange" min="10" max="100" value="80" />
+              <b id="confluencyValue">80%</b>
+            </div>
+            <div class="decision-output" id="confluencyAdvice"></div>
+          </div>
+        </div>
+        <h4>Simple split-ratio calculator</h4>
+        <div class="calc-grid">
+          <div><label for="suspensionMl">Cell suspension volume (mL)</label><input class="number-field" id="suspensionMl" type="number" min="0" step="0.1" value="10"></div>
+          <div><label for="splitRatio">Split ratio</label><select class="select-field" id="splitRatio"><option value="3">1:3</option><option value="5" selected>1:5</option><option value="10">1:10</option></select></div>
+          <div><label for="newFlasks">New flasks</label><input class="number-field" id="newFlasks" type="number" min="1" step="1" value="1"></div>
+        </div>
+        <div class="result-box" id="splitResult"></div>
+      </div>`,
+    count: `
+      <div class="interactive-card" data-tool="count">
+        <h3>Interactive: cell counting calculator</h3>
+        <p class="tool-intro">Enter the four corner-square counts from a hemocytometer. It calculates cells/mL.</p>
+        <div class="calc-grid">
+          ${[1,2,3,4].map(i => `<div><label>Square ${i}</label><input class="number-field count-square" type="number" min="0" value="${i === 1 ? 42 : i === 2 ? 38 : i === 3 ? 45 : 40}"></div>`).join("")}
+          <div><label>Dilution factor</label><input class="number-field" id="dilutionFactor" type="number" min="1" step="0.1" value="2"></div>
+          <div><label>Total suspension (mL)</label><input class="number-field" id="totalCountMl" type="number" min="0" step="0.1" value="10"></div>
+        </div>
+        <div class="result-box" id="countResult"></div>
+      </div>`,
+    freeze: `
+      <div class="interactive-card" data-tool="freeze">
+        <h3>Interactive: freezer-label builder</h3>
+        <p class="tool-intro">Practice building a complete cryovial label before she writes on real vials.</p>
+        <div class="calc-grid">
+          <div><label>Cell line</label><input class="number-field" id="labelLine" type="text" value="Cell line"></div>
+          <div><label>Passage</label><input class="number-field" id="labelPassage" type="text" value="P12"></div>
+          <div><label>Initials</label><input class="number-field" id="labelInitials" type="text" value="MI"></div>
+          <div><label>Vial number</label><input class="number-field" id="labelVial" type="text" value="1/4"></div>
+        </div>
+        <div class="result-box" id="labelResult"></div>
+      </div>`,
+    trouble: `
+      <div class="interactive-card" data-tool="trouble">
+        <h3>Interactive: symptom checker</h3>
+        <p class="tool-intro">Tick what you see. This gives a cautious, beginner-friendly next step.</p>
+        <div class="tool-grid">
+          ${[
+            ["cloudy", "☁️", "Cloudy media"],
+            ["specks", "🦠", "Fast moving specks"],
+            ["yellow", "🟡", "Turned yellow overnight"],
+            ["round", "⚪", "Cells round/detached"],
+            ["normal", "🌿", "Clear red media, attached cells"]
+          ].map(x => `<label class="tool-tile"><input type="checkbox" class="symptom" value="${x[0]}"> <span class="big">${x[1]}</span><b>${x[2]}</b></label>`).join("")}
+        </div>
+        <div class="decision-output" id="troubleOutput">Choose observations to get guidance.</div>
+      </div>`,
+    glossary: `
+      <div class="interactive-card" data-tool="quiz">
+        <h3>Interactive: quick practice quiz</h3>
+        <p class="tool-intro">A tiny quiz helps the words stick.</p>
+        <div id="quizBox"></div>
+      </div>`
+  };
+  return tools[m.id] || "";
+}
+
+function renderTimer(id, seconds, label) {
+  return `<div class="timer" data-timer="${id}" data-seconds="${seconds}">
+    <div class="clock">${formatTime(seconds)}</div>
+    <div class="t-label">${label}</div>
+    <button class="btn small" data-timer-start>Start</button>
+    <button class="btn small ghost" data-timer-reset>Reset</button>
+  </div>`;
+}
+
+function renderHomeInteractive() {
+  const flow = [
+    ["safety", "Safety", "Gloves, coat, glasses"],
+    ["nitrogen", "Frozen vial", "Retrieve carefully"],
+    ["aseptic", "Clean hood", "Prepare sterile space"],
+    ["thaw", "Thaw", "Wake cells up"],
+    ["feed", "Feed", "Fresh media"],
+    ["split", "Split", "Multiply cells"],
+    ["count", "Count", "Seed exactly"],
+    ["freeze", "Freeze", "Bank backups"]
+  ];
+  return `<div class="interactive-card">
+    <h3>Interactive lab map</h3>
+    <p class="tool-intro">Tap any step in the workflow to jump into that part of the training.</p>
+    <div class="flow-map">
+      ${flow.map((x, i) => `<div class="flow-step" data-id="${x[0]}"><span class="num">${i + 1}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join("")}
+    </div>
+    <div class="callout ok">The main daily loop is: check cells → feed if hungry → split when crowded → record everything.</div>
+  </div>`;
+}
+
+function wireInteractive(m) {
+  wireTimers();
+  if (!m) return;
+  if (m.id === "safety") wireChoiceFeedback("gear", "gearOutput");
+  if (m.id === "nitrogen") wireSafeChoiceQuiz();
+  if (m.id === "aseptic") wireHoodSetup();
+  if (m.id === "feed") wireMediaHelper();
+  if (m.id === "split") wireSplitTools();
+  if (m.id === "count") wireCountingCalculator();
+  if (m.id === "freeze") wireLabelBuilder();
+  if (m.id === "trouble") wireTroubleChecker();
+  if (m.id === "glossary") wireQuiz();
+}
+
+function wireHomeInteractive() {
+  contentEl.querySelectorAll(".flow-step").forEach(step => {
+    step.addEventListener("click", () => go(step.dataset.id));
+  });
+}
+
+function wireChoiceFeedback(group, outputId) {
+  const output = document.getElementById(outputId);
+  contentEl.querySelectorAll(`[data-choice-group="${group}"] .tool-tile`).forEach(tile => {
+    tile.addEventListener("click", () => {
+      tile.classList.toggle("selected");
+      const selected = [...contentEl.querySelectorAll(`[data-choice-group="${group}"] .tool-tile.selected`)];
+      const good = selected.filter(x => x.dataset.choice === "good").length;
+      const bad = selected.some(x => x.dataset.choice === "bad");
+      output.innerHTML = bad
+        ? "<b>Careful:</b> the phone should stay out of the clean work area. It is a contamination source."
+        : good === 3
+          ? "<b>Ready:</b> gloves, coat, and eye protection are selected. Now ethanol your gloves and the work surface."
+          : `<b>${good}/3 correct items selected.</b> Keep choosing the protection she needs.`;
+    });
+  });
+}
+
+function wireSafeChoiceQuiz() {
+  const out = document.getElementById("nitrogenOutput");
+  contentEl.querySelectorAll(".quiz-pick").forEach(tile => {
+    tile.addEventListener("click", () => {
+      tile.classList.toggle("selected");
+      const safeCount = [...contentEl.querySelectorAll(".quiz-pick.selected[data-good='true']")].length;
+      const unsafe = contentEl.querySelector(".quiz-pick.selected[data-good='false']");
+      out.innerHTML = unsafe
+        ? "<b>Stop and rethink:</b> leaning over the tank or using nitrogen in a closed room is unsafe."
+        : safeCount === 2
+          ? "<b>Correct:</b> protective gear and a tank map/log are the safe choices."
+          : "Choose the actions that reduce cold injury and oxygen-risk exposure.";
+    });
+  });
+}
+
+function wireHoodSetup() {
+  const out = document.getElementById("hoodOutput");
+  contentEl.querySelectorAll(".hood-item").forEach(item => {
+    item.addEventListener("click", () => {
+      item.classList.toggle("done");
+      const done = contentEl.querySelectorAll(".hood-item.done").length;
+      out.innerHTML = done === 4
+        ? "<b>Hood ready:</b> now work slowly, keep airflow clear, and open only one sterile item at a time."
+        : `${done} of 4 setup tasks complete.`;
+    });
+  });
+}
+
+function wireMediaHelper() {
+  const sel = document.getElementById("mediaColor");
+  const out = document.getElementById("mediaOutput");
+  const advice = {
+    red: "<b>Usually healthy:</b> clear salmon/red media is a good sign. Check confluency and continue routine care.",
+    yellow: "<b>Cells are hungry or crowded:</b> feed them or split if they are close to 80–90% confluent. If this happened suddenly with cloudiness, suspect contamination.",
+    purple: "<b>Too alkaline:</b> often too few cells or a CO2/incubator issue. Check flask cap type and incubator settings with the supervisor.",
+    cloudy: "<b>Possible contamination:</b> do not open it in the shared hood. Tell the supervisor and follow the lab contamination protocol."
+  };
+  if (!sel || !out) return;
+  sel.addEventListener("change", () => out.innerHTML = advice[sel.value] || "Select a color to get a practical next step.");
+}
+
+function wireSplitTools() {
+  const range = document.getElementById("confluencyRange");
+  const value = document.getElementById("confluencyValue");
+  const dish = document.getElementById("cellDish");
+  const advice = document.getElementById("confluencyAdvice");
+  const suspension = document.getElementById("suspensionMl");
+  const ratio = document.getElementById("splitRatio");
+  const flasks = document.getElementById("newFlasks");
+  const result = document.getElementById("splitResult");
+
+  function updateConfluency() {
+    const pct = Number(range.value);
+    value.textContent = pct + "%";
+    const count = Math.round(pct * 1.15);
+    dish.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const cell = document.createElement("span");
+      cell.className = "cell";
+      const angle = (i * 137.5) * Math.PI / 180;
+      const radius = Math.sqrt(i / Math.max(count, 1)) * 78;
+      cell.style.left = `${92 + Math.cos(angle) * radius}px`;
+      cell.style.top = `${92 + Math.sin(angle) * radius}px`;
+      cell.style.transform = `rotate(${(i * 31) % 180}deg)`;
+      dish.appendChild(cell);
+    }
+    advice.innerHTML = pct < 60
+      ? "<b>Not ready:</b> cells are still sparse. Usually feed and wait."
+      : pct < 80
+        ? "<b>Watch soon:</b> growing well, but not quite the usual split point."
+        : pct <= 90
+          ? "<b>Ideal split window:</b> crowded enough to passage while still healthy."
+          : "<b>Too crowded:</b> split promptly. Over-confluent cultures can become stressed.";
+  }
+
+  function updateSplit() {
+    const ml = Number(suspension.value || 0);
+    const r = Number(ratio.value || 1);
+    const n = Math.max(1, Number(flasks.value || 1));
+    const perFlask = ml / r / n;
+    result.innerHTML = `<b>For a 1:${r} split:</b> put about <b>${perFlask.toFixed(2)} mL</b> of the cell suspension into each of ${n} new flask(s), then top up with fresh media to your lab's final volume.`;
+  }
+
+  [range].forEach(el => el && el.addEventListener("input", updateConfluency));
+  [suspension, ratio, flasks].forEach(el => el && el.addEventListener("input", updateSplit));
+  updateConfluency();
+  updateSplit();
+}
+
+function wireCountingCalculator() {
+  const inputs = contentEl.querySelectorAll(".count-square, #dilutionFactor, #totalCountMl");
+  const out = document.getElementById("countResult");
+  function update() {
+    const counts = [...contentEl.querySelectorAll(".count-square")].map(i => Number(i.value || 0));
+    const average = counts.reduce((a, b) => a + b, 0) / Math.max(counts.length, 1);
+    const dilution = Number(document.getElementById("dilutionFactor").value || 1);
+    const totalMl = Number(document.getElementById("totalCountMl").value || 0);
+    const cellsPerMl = average * dilution * 10000;
+    out.innerHTML = `<b>Average:</b> ${average.toFixed(1)} cells/square<br><b>Concentration:</b> ${Math.round(cellsPerMl).toLocaleString()} cells/mL<br><b>Total cells:</b> ${Math.round(cellsPerMl * totalMl).toLocaleString()}`;
+  }
+  inputs.forEach(i => i.addEventListener("input", update));
+  update();
+}
+
+function wireLabelBuilder() {
+  const ids = ["labelLine", "labelPassage", "labelInitials", "labelVial"];
+  const out = document.getElementById("labelResult");
+  function update() {
+    const [line, passage, initials, vial] = ids.map(id => document.getElementById(id).value.trim() || "-");
+    const today = new Date().toISOString().slice(0, 10);
+    out.innerHTML = `<b>Example label:</b><br>${line} | ${passage} | ${today} | ${initials} | vial ${vial}<br><span style="color:var(--ink-soft)">Also record exact tank location in the freezer log.</span>`;
+  }
+  ids.forEach(id => document.getElementById(id).addEventListener("input", update));
+  update();
+}
+
+function wireTroubleChecker() {
+  const out = document.getElementById("troubleOutput");
+  function update() {
+    const vals = [...contentEl.querySelectorAll(".symptom:checked")].map(x => x.value);
+    if (!vals.length) { out.innerHTML = "Choose observations to get guidance."; return; }
+    if (vals.includes("cloudy") || vals.includes("specks") || (vals.includes("yellow") && vals.length > 1)) {
+      out.innerHTML = "<b>Possible contamination:</b> isolate the flask, do not open it in the shared hood, and tell the supervisor immediately.";
+    } else if (vals.includes("round")) {
+      out.innerHTML = "<b>Stress signal:</b> check pH, confluency, recent trypsin exposure, and incubator conditions. Ask before trying to rescue important cells.";
+    } else if (vals.includes("yellow")) {
+      out.innerHTML = "<b>Likely hungry/crowded:</b> check confluency. Feed if sparse, split if near 80–90%.";
+    } else {
+      out.innerHTML = "<b>Looks normal:</b> clear red media and attached cells usually mean routine care is enough.";
+    }
+  }
+  contentEl.querySelectorAll(".symptom").forEach(x => x.addEventListener("change", update));
+}
+
+function wireQuiz() {
+  const quiz = [
+    {
+      q: "What does confluency mean?",
+      options: ["How much of the flask bottom is covered by cells", "How cold the freezer is", "How much ethanol is in the spray bottle"],
+      answer: 0,
+      why: "Confluency is the percent of the surface covered by cells."
+    },
+    {
+      q: "What neutralizes trypsin in many routine protocols?",
+      options: ["Liquid nitrogen", "Media containing serum", "UV light"],
+      answer: 1,
+      why: "Serum-containing media stops trypsin so it doesn't keep damaging cells."
+    },
+    {
+      q: "What should she do if a culture looks cloudy with moving specks?",
+      options: ["Open it in the shared hood and smell it", "Ignore it", "Tell the supervisor and follow contamination protocol"],
+      answer: 2,
+      why: "Cloudy media with moving specks can indicate contamination, which can spread."
+    }
+  ];
+  const box = document.getElementById("quizBox");
+  if (!box) return;
+  let idx = 0;
+  function show() {
+    const q = quiz[idx];
+    box.innerHTML = `<h4>${idx + 1}. ${q.q}</h4>` +
+      q.options.map((o, i) => `<button class="quiz-option" data-answer="${i}">${o}</button>`).join("") +
+      `<div class="quiz-feedback" id="quizFeedback"></div>`;
+    box.querySelectorAll(".quiz-option").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const correct = Number(btn.dataset.answer) === q.answer;
+        btn.classList.add(correct ? "correct" : "incorrect");
+        box.querySelectorAll(".quiz-option")[q.answer].classList.add("correct");
+        document.getElementById("quizFeedback").innerHTML = `<b>${correct ? "Correct." : "Not quite."}</b> ${q.why} <button class="btn small" id="nextQuiz">${idx === quiz.length - 1 ? "Restart" : "Next"}</button>`;
+        document.getElementById("nextQuiz").addEventListener("click", () => { idx = (idx + 1) % quiz.length; show(); });
+      }, { once: true });
+    });
+  }
+  show();
+}
+
+function wireTimers() {
+  contentEl.querySelectorAll("[data-timer]").forEach(timer => {
+    const total = Number(timer.dataset.seconds);
+    let remaining = total;
+    let interval = null;
+    const clock = timer.querySelector(".clock");
+    const start = timer.querySelector("[data-timer-start]");
+    const reset = timer.querySelector("[data-timer-reset]");
+    if (!clock || !start || !reset) return;
+    start.addEventListener("click", () => {
+      if (interval) return;
+      timer.classList.remove("done");
+      start.textContent = "Running...";
+      interval = setInterval(() => {
+        remaining -= 1;
+        clock.textContent = formatTime(Math.max(remaining, 0));
+        if (remaining <= 0) {
+          clearInterval(interval);
+          interval = null;
+          start.textContent = "Start";
+          timer.classList.add("done");
+        }
+      }, 1000);
+    });
+    reset.addEventListener("click", () => {
+      clearInterval(interval);
+      interval = null;
+      remaining = total;
+      clock.textContent = formatTime(total);
+      start.textContent = "Start";
+      timer.classList.remove("done");
+    });
+  });
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+const contentEl = document.getElementById("content");
+const navEl = document.getElementById("nav");
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+
+function buildNav() {
+  const groups = [
+    { label: "", ids: ["home"] },
+    { label: "Before you start", ids: ["safety", "nitrogen", "aseptic"] },
+    { label: "Everyday work", ids: ["thaw", "feed", "split", "count"] },
+    { label: "Storage & problems", ids: ["freeze", "trouble", "glossary"] }
+  ];
+  navEl.innerHTML = "";
+  groups.forEach(g => {
+    if (g.label) {
+      const lbl = document.createElement("div");
+      lbl.className = "nav-group-label";
+      lbl.textContent = g.label;
+      navEl.appendChild(lbl);
+    }
+    g.ids.forEach(id => {
+      const m = MODULES.find(x => x.id === id);
+      const item = document.createElement("div");
+      item.className = "nav-item";
+      item.dataset.id = id;
+      const prog = moduleProgress(m);
+      const complete = prog && prog.done === prog.total;
+      if (complete) item.classList.add("completed");
+      item.innerHTML = `<span class="ico">${m.icon}</span><span>${m.nav}</span><span class="done-dot"></span>`;
+      item.addEventListener("click", () => { go(id); closeSidebarMobile(); });
+      navEl.appendChild(item);
+    });
+  });
+  highlightNav();
+}
+
+function highlightNav() {
+  const current = location.hash.replace("#", "") || "home";
+  document.querySelectorAll(".nav-item").forEach(n => {
+    n.classList.toggle("active", n.dataset.id === current);
+  });
+}
+
+function render() {
+  const id = location.hash.replace("#", "") || "home";
+  const m = MODULES.find(x => x.id === id) || MODULES[0];
+  if (m.type === "home") return renderHome();
+  window.scrollTo({ top: 0 });
+
+  let html = `<div class="page-head">
+      <div class="eyebrow">${m.eyebrow || ""}</div>
+      <h2 class="page-title">${m.title}</h2>
+      <p class="lead">${m.lead || ""}</p>
+    </div>`;
+
+  if (m.meta) {
+    html += `<div class="meta-row">` + m.meta.map(x =>
+      `<span class="chip"><span>${x.ico}</span> ${x.label}: <b>${x.value}</b></span>`).join("") + `</div>`;
+  }
+
+  (m.callouts || []).forEach(c => {
+    html += `<div class="callout ${c.type}">${c.html}</div>`;
+  });
+
+  if (m.supplies) {
+    html += `<div class="card"><h3>What you'll need</h3><div class="grid">` +
+      m.supplies.map(s => `<div class="supply"><span class="s-ico">${s.ico}</span><div><b>${s.name}</b><span>${s.note}</span></div></div>`).join("") +
+      `</div></div>`;
+  }
+
+  html += renderInteractivePanel(m);
+
+  if (m.steps) {
+    const prog = moduleProgress(m);
+    const pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
+    html += `<div class="card">
+      <h3>Step-by-step</h3>
+      <div class="progress-wrap">
+        <div class="progress-meta"><span>Tick each step as you go</span><span id="progText">${prog.done} of ${prog.total} done</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="step-list" id="stepList">` +
+      m.steps.map((s, i) => `
+        <div class="step ${isChecked(m.id, i) ? "checked" : ""}" data-i="${i}">
+          <div class="step-check" data-check="${i}">✓</div>
+          <div class="step-body">
+            <div class="step-title">${i + 1}. ${s.t}</div>
+            <div class="step-detail">${s.d}${s.why ? `<br><span class="why">Why: ${s.why}</span>` : ""}</div>
+          </div>
+        </div>`).join("") +
+      `</div></div>`;
+  }
+
+  if (m.terms) {
+    html += `<div class="card">` + m.terms.map(t =>
+      `<div class="term"><b>${t.t}</b> — ${t.d}</div>`).join("") + `</div>`;
+  }
+
+  if (m.faqs) {
+    html += `<div class="card"><h3>Common questions</h3>` +
+      m.faqs.map(f => `<details class="faq"><summary>${f.q}</summary><div class="faq-body">${f.a}</div></details>`).join("") +
+      `</div>`;
+  }
+
+  // Footer navigation (prev / next)
+  const order = MODULES.map(x => x.id);
+  const idx = order.indexOf(m.id);
+  const prevId = idx > 0 ? order[idx - 1] : null;
+  const nextId = idx < order.length - 1 ? order[idx + 1] : null;
+  html += `<div class="footer-nav">
+      ${prevId ? `<a class="btn ghost" href="#${prevId}">← ${MODULES.find(x=>x.id===prevId).nav}</a>` : `<span></span>`}
+      ${nextId ? `<a class="btn" href="#${nextId}">${MODULES.find(x=>x.id===nextId).nav} →</a>` : `<span></span>`}
+    </div>`;
+
+  contentEl.innerHTML = html;
+  wireSteps(m);
+  wireInteractive(m);
+  highlightNav();
+}
+
+function renderHome() {
+  window.scrollTo({ top: 0 });
+  const cards = MODULES.filter(m => m.type !== "home");
+  let html = `
+    <div class="hero">
+      <h2>Welcome — you've got this. 🌿</h2>
+      <p>This is a calm, step-by-step companion for growing cells in the lab. Take the sections in order the first few times, tick off each step as you go, and come back whenever you need a reminder. Your progress is saved on this device.</p>
+    </div>
+    <div class="callout info">Everything here is <b>general educational guidance</b> for typical adherent mammalian cell culture in cancer research. Your lab has its own exact protocols (specific media, times, speeds, and safety rules) — <b>always follow your supervisor's written protocol</b> where it differs from this guide.</div>
+    ${renderHomeInteractive()}
+    <h3 style="margin:26px 0 12px;">Choose a topic</h3>
+    <div class="home-cards">` +
+    cards.map(m => {
+      const prog = moduleProgress(m);
+      const progLabel = prog ? (prog.done === prog.total ? "✓ All steps done" : `${prog.done}/${prog.total} steps done`) : "";
+      return `<div class="home-card" data-id="${m.id}">
+          <div class="hc-ico">${m.icon}</div>
+          <h4>${m.nav}</h4>
+          <p>${m.lead ? m.lead.slice(0, 84).trim() + "…" : ""}</p>
+          ${progLabel ? `<div class="hc-progress">${progLabel}</div>` : ""}
+        </div>`;
+    }).join("") +
+    `</div>
+    <div class="disclaimer" style="margin-top:24px;">
+      A quick suggested order for your first day: <b>Safety → Liquid Nitrogen → Clean Technique → Thawing → Feeding → Splitting</b>. The rest (Counting, Freezing, Troubleshooting, Glossary) you can dip into as needed.
+    </div>`;
+  contentEl.innerHTML = html;
+  contentEl.querySelectorAll(".home-card").forEach(c =>
+    c.addEventListener("click", () => go(c.dataset.id)));
+  wireHomeInteractive();
+  highlightNav();
+}
+
+function wireSteps(m) {
+  contentEl.querySelectorAll(".step-check").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const i = parseInt(btn.dataset.check, 10);
+      const now = !isChecked(m.id, i);
+      setChecked(m.id, i, now);
+      const stepEl = btn.closest(".step");
+      stepEl.classList.toggle("checked", now);
+      updateProgressUI(m);
+      buildNav(); // refresh completion dots
+    });
+  });
+}
+
+function updateProgressUI(m) {
+  const prog = moduleProgress(m);
+  const pct = prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
+  const fill = document.getElementById("progFill");
+  const txt = document.getElementById("progText");
+  if (fill) fill.style.width = pct + "%";
+  if (txt) txt.textContent = `${prog.done} of ${prog.total} done`;
+}
+
+/* ============================================================
+   NAV / ROUTER
+   ============================================================ */
+function go(id) { location.hash = id; }
+window.addEventListener("hashchange", () => { render(); highlightNav(); });
+
+function closeSidebarMobile() {
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
+}
+document.getElementById("hamburger").addEventListener("click", () => {
+  sidebar.classList.add("open"); overlay.classList.add("show");
+});
+overlay.addEventListener("click", closeSidebarMobile);
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (confirm("Reset all ticked steps and progress? This can't be undone.")) {
+    state = { checks: {} };
+    saveState();
+    buildNav();
+    render();
+  }
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+buildNav();
+render();
+</script>
+</body>
+</html>
